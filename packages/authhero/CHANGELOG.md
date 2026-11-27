@@ -1,5 +1,22 @@
 # authhero
 
+## 9.40.1
+
+### Patch Changes
+
+- 7eacf33: Make the per-login-session send caps atomic. `LoginSessionsAdapter` gains an optional `updateIfStateDataUnchanged` (compare-and-swap on `state_data`), implemented by the kysely, drizzle and aws adapters. The login OTP cap (`LOGIN_OTP_MAX_SENDS`) and the MFA SMS cap (`MFA_MAX_SMS_SENDS`) now reserve their slot through it, so concurrent requests on one login session can no longer exceed them. Login session context updates are written the same way, re-applied on a concurrent change, so they no longer write back stale state such as an older send counter. Adapters without the method keep the previous best-effort behaviour. `createPassthroughAdapter` mirrors an accepted `updateIfStateDataUnchanged` to secondaries as a plain `update` (new `conditionalSyncMethods` option); writes the primary rejects are not mirrored.
+- 8c37f32: Fix resend on /u2: the widget's resend button now POSTs `{ data: { action: "resend" } }` to the screen API and renders the returned screen, and email-otp-challenge, sms-otp-challenge and magic-link-sent re-send the login code or link. `magic-link-sent` is now a registered screen at `/u2/login/magic-link-sent`, so reloading it no longer returns 400.
+
+  Login OTP delivery (identifier step plus resends) is capped at 5 per login session and consumes the optional per-recipient rate limit; past either limit the screens respond as usual but nothing is sent.
+
+- Updated dependencies [7eacf33]
+- Updated dependencies [8c37f32]
+- Updated dependencies [d6708b0]
+  - @authhero/adapter-interfaces@4.36.0
+  - @authhero/widget@0.43.1
+  - @authhero/proxy@0.11.23
+  - @authhero/saml@0.6.16
+
 ## 9.40.0
 
 ### Minor Changes
